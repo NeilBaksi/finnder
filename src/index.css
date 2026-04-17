@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Righteous&family=Poppins:wght@300;400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Poppins', sans-serif;
+    color: #2D1B00;
+    background-color: #FFF8F0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Righteous', cursive;
+  }
+  html, body, #root {
+    height: 100%;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  .retro-card {
+    @apply bg-card rounded-chunky border-2 border-text-main shadow-retro;
+  }
+  .retro-btn {
+    @apply font-display px-6 py-3 rounded-chunky border-2 border-text-main shadow-retro
+           active:shadow-none active:translate-x-1 active:translate-y-1
+           transition-all duration-150 cursor-pointer select-none;
+  }
+  .retro-btn-sm {
+    @apply font-display px-4 py-2 text-sm rounded-chunky border-2 border-text-main shadow-retro-sm
+           active:shadow-none active:translate-x-0.5 active:translate-y-0.5
+           transition-all duration-150 cursor-pointer select-none;
+  }
+  .retro-chip {
+    @apply px-3 py-1.5 rounded-full border-2 border-text-main text-sm font-medium
+           transition-all duration-150 cursor-pointer select-none font-body;
+  }
+  .retro-chip-selected {
+    @apply shadow-retro-sm translate-x-0 translate-y-0;
+  }
+  .retro-input {
+    @apply w-full px-4 py-3 rounded-chunky border-2 border-text-main bg-card
+           font-body text-text-main placeholder:text-muted-foreground
+           focus:outline-none focus:shadow-retro-orange transition-shadow duration-150;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
