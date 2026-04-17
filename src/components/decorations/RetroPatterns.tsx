@@ -5,7 +5,7 @@ interface RetroPatternProps {
 export default function RetroPatterns({ children }: RetroPatternProps) {
   return (
     <div className="relative">
-      {/* Floating circle - top right */}
+      {/* Floating circle - top right (offset below header to avoid overlapping nav buttons) */}
       <div
         className="pointer-events-none absolute z-0 rounded-full animate-float"
         style={{
@@ -13,8 +13,8 @@ export default function RetroPatterns({ children }: RetroPatternProps) {
           height: 60,
           backgroundColor: '#FF71CE',
           opacity: 0.15,
-          top: 24,
-          right: 16,
+          top: 72,
+          right: -8,
         }}
       />
 

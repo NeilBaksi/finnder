@@ -4,6 +4,7 @@ import type { FilterState, CuisineType } from '../types/filters'
 const API_KEY = import.meta.env.VITE_GOOGLE_PLACES_API_KEY as string
 
 const NEARBY_SEARCH_URL = 'https://places.googleapis.com/v1/places:searchNearby'
+const AUTOCOMPLETE_URL = 'https://places.googleapis.com/v1/places:autocomplete'
 const GEOCODE_URL = 'https://maps.googleapis.com/maps/api/geocode/json'
 
 const FIELD_MASK = [
@@ -72,7 +73,7 @@ function photoUrl(photoName: string): string {
   return `https://places.googleapis.com/v1/${photoName}/media?maxHeightPx=800&maxWidthPx=600&key=${API_KEY}`
 }
 
-async function geocode(address: string): Promise<{ lat: number; lng: number } | null> {
+export async function geocode(address: string): Promise<{ lat: number; lng: number } | null> {
   const url = `${GEOCODE_URL}?address=${encodeURIComponent(address)}&key=${API_KEY}`
   const res = await fetch(url)
   if (!res.ok) return null
@@ -186,6 +187,46 @@ function adaptPlace(place: GooglePlace, userLat: number, userLng: number, filter
     matchReasons: buildMatchReasons(place, filters),
     lat,
     lng,
+  }
+}
+
+export interface AutocompleteSuggestion {
+  placeId: string
+  text: string
+  mainText: string
+  secondaryText: string
+}
+
+export async function getAutocompleteSuggestions(input: string): Promise<AutocompleteSuggestion[]> {
+  try {
+    const res = await fetch(AUTOCOMPLETE_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': API_KEY,
+      },
+      body: JSON.stringify({
+        input,
+        includedPrimaryTypes: ['geocode', 'establishment'],
+        languageCode: 'en',
+      }),
+    })
+    if (!res.ok) return []
+    const data = await res.json()
+    const suggestions: AutocompleteSuggestion[] = []
+    for (const s of data.suggestions ?? []) {
+      const p = s.placePrediction
+      if (!p) continue
+      suggestions.push({
+        placeId: p.placeId ?? '',
+        text: p.text?.text ?? '',
+        mainText: p.structuredFormat?.mainText?.text ?? p.text?.text ?? '',
+        secondaryText: p.structuredFormat?.secondaryText?.text ?? '',
+      })
+    }
+    return suggestions
+  } catch {
+    return []
   }
 }
 

@@ -87,7 +87,7 @@ export default function DiscoverPage() {
           className="ml-auto relative p-1 rounded-full hover:bg-muted transition-colors"
           aria-label="Previous winners"
         >
-          <Trophy className="w-5 h-5 text-accent" />
+          <Trophy className="w-5 h-5 text-primary" />
           {winners.length > 0 && (
             <span className="absolute -top-0.5 -right-0.5 bg-primary text-white text-[10px] font-body font-bold w-4 h-4 rounded-full flex items-center justify-center">
               {winners.length > 9 ? '9+' : winners.length}
@@ -152,14 +152,19 @@ export default function DiscoverPage() {
       {!isLoading && !error && totalCount === 0 && (
         <div className="flex-1 flex items-center justify-center px-4">
           <div className="text-center max-w-sm">
-            <p className="text-5xl mb-4">😢</p>
-            <h2 className="text-2xl font-display text-text-main mb-2">No spots found</h2>
+            <p className="text-5xl mb-4">🗺️</p>
+            <h2 className="text-2xl font-display text-text-main mb-2">Nothing here...</h2>
             <p className="font-body text-muted-foreground mb-8">
-              Try widening your search or changing filters
+              No restaurants matched your filters in this area. Try widening your radius or adjusting filters.
             </p>
-            <button className="retro-btn bg-primary text-white" onClick={goToSetup}>
-              Adjust Filters
-            </button>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <button className="retro-btn bg-muted text-text-main" onClick={goToSetup}>
+                Start Over
+              </button>
+              <button className="retro-btn bg-primary text-white" onClick={() => search(filters)}>
+                Search Again
+              </button>
+            </div>
           </div>
         </div>
       )}

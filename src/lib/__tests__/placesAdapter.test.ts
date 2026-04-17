@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { searchRestaurants } from '../placesAdapter'
+import { searchRestaurants, getAutocompleteSuggestions } from '../placesAdapter'
 import type { FilterState } from '../../types/filters'
 
 const BASE_FILTERS: FilterState = {
@@ -174,5 +174,76 @@ describe('searchRestaurants', () => {
     }))
     const results = await searchRestaurants({ ...BASE_FILTERS, openNow: true })
     expect(results).toHaveLength(0)
+  })
+})
+
+describe('getAutocompleteSuggestions', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn())
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('returns empty array when API returns non-ok response', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }))
+    const results = await getAutocompleteSuggestions('London')
+    expect(results).toEqual([])
+  })
+
+  it('returns empty array when suggestions field is absent', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({}),
+    }))
+    const results = await getAutocompleteSuggestions('London')
+    expect(results).toEqual([])
+  })
+
+  it('calls the autocomplete endpoint with the correct URL and input', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ suggestions: [] }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    await getAutocompleteSuggestions('New York')
+
+    const [url, options] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('https://places.googleapis.com/v1/places:autocomplete')
+    expect(options.method).toBe('POST')
+    const body = JSON.parse(options.body as string)
+    expect(body.input).toBe('New York')
+    expect((options.headers as Record<string, string>)['X-Goog-Api-Key']).toBe('test-api-key')
+  })
+
+  it('maps placePrediction fields to AutocompleteSuggestion shape', async () => {
+    const mockSuggestions = [
+      {
+        placePrediction: {
+          placeId: 'ChIJ1234',
+          text: { text: 'New York, NY, USA' },
+          structuredFormat: {
+            mainText: { text: 'New York' },
+            secondaryText: { text: 'NY, USA' },
+          },
+        },
+      },
+      {
+        queryPrediction: { text: { text: 'Should be ignored' } },
+      },
+    ]
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ suggestions: mockSuggestions }),
+    }))
+
+    const results = await getAutocompleteSuggestions('New York')
+
+    expect(results).toHaveLength(1)
+    expect(results[0].placeId).toBe('ChIJ1234')
+    expect(results[0].text).toBe('New York, NY, USA')
+    expect(results[0].mainText).toBe('New York')
+    expect(results[0].secondaryText).toBe('NY, USA')
   })
 })

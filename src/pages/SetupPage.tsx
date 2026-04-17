@@ -70,8 +70,12 @@ const VIBE_OPTIONS: { value: VibeTag; label: string; emoji: string }[] = [
 export default function SetupPage() {
   const { goToDiscover, setShowHistory, winners } = useApp()
   const [filters, setFilters] = useState<FilterState>({ ...DEFAULT_FILTERS })
+  const [locationError, setLocationError] = useState(false)
+
+  const hasLocation = !!filters.location.trim() || (!!filters.lat && !!filters.lng)
 
   const updateFilter = <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
+    if (key === 'location' || key === 'lat' || key === 'lng') setLocationError(false)
     setFilters((prev) => ({ ...prev, [key]: value }))
   }
 
@@ -91,7 +95,7 @@ export default function SetupPage() {
             className="absolute right-0 top-1 p-2 rounded-full hover:bg-muted transition-colors"
             aria-label="Previous winners"
           >
-            <Trophy className="w-5 h-5 text-accent" />
+            <Trophy className="w-5 h-5 text-primary" />
             {winners.length > 0 && (
               <span className="absolute -top-0.5 -right-0.5 bg-primary text-white text-[10px] font-body font-bold w-4 h-4 rounded-full flex items-center justify-center">
                 {winners.length > 9 ? '9+' : winners.length}
@@ -107,6 +111,7 @@ export default function SetupPage() {
             value={filters.location}
             onChange={(val) => updateFilter('location', val)}
             onLocationDetected={(lat, lng) => {
+              setLocationError(false)
               setFilters((prev) => ({ ...prev, lat, lng }))
             }}
           />
@@ -206,12 +211,23 @@ export default function SetupPage() {
       <div className="fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-sm border-t-2 border-text-main p-4 z-50">
         <div className="max-w-lg mx-auto">
           <motion.button
-            whileTap={{ scale: 0.95 }}
-            className="retro-btn bg-primary text-white w-full text-lg"
-            onClick={() => goToDiscover(filters)}
+            whileTap={{ scale: hasLocation ? 0.95 : 1 }}
+            className="retro-btn bg-primary text-white w-full text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+            onClick={() => {
+              if (!hasLocation) {
+                setLocationError(true)
+                return
+              }
+              goToDiscover(filters)
+            }}
           >
             Let's Eat!
           </motion.button>
+          {locationError && (
+            <p className="text-danger text-sm font-body text-center mt-2">
+              Please enter or detect a location first
+            </p>
+          )}
         </div>
       </div>
     </div>
