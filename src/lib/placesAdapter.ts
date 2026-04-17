@@ -231,8 +231,17 @@ export async function searchRestaurants(filters: FilterState): Promise<Restauran
 
   if (!res.ok) {
     const errText = await res.text()
+    let apiMsg = ''
+    try {
+      apiMsg = JSON.parse(errText)?.error?.message ?? ''
+    } catch { /* ignore */ }
     console.error('Places API error:', errText)
-    throw new Error('Failed to fetch restaurants. Please try again.')
+    // Surface the real reason in dev so it's easy to diagnose key/quota issues
+    throw new Error(
+      apiMsg
+        ? `Failed to fetch restaurants: ${apiMsg}`
+        : 'Failed to fetch restaurants. Please try again.'
+    )
   }
 
   const data = await res.json()

@@ -1,4 +1,8 @@
-# Finnder 🍔
+# Finnder
+
+<p align="center">
+  <img src="public/logo.png" alt="Finnder logo" width="260" />
+</p>
 
 **Swipe right on dinner.**
 
