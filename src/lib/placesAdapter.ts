@@ -165,7 +165,9 @@ function adaptPlace(place: GooglePlace, userLat: number, userLng: number, filter
     : `https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400&fit=crop`
 
   const mapsUrl = place.googleMapsUri ?? `https://www.google.com/maps/place/?q=place_id:${place.id}`
-  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination_place_id=${place.id}`
+  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+    place.formattedAddress ?? place.displayName?.text ?? ''
+  )}&destination_place_id=${place.id}`
 
   return {
     id: place.id,

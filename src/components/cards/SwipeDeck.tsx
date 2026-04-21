@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { AnimatePresence, motion, useMotionValue, useTransform, useAnimation } from 'framer-motion'
 import type { Restaurant } from '../../types/restaurant'
 import RestaurantCard from './RestaurantCard'
@@ -25,6 +26,12 @@ function DraggableCard({
   const leftOpacity = useTransform(x, [-150, -50], [1, 0])
   const rightOpacity = useTransform(x, [50, 150], [0, 1])
   const controls = useAnimation()
+
+  // Entrance animation — driven through controls so it can't be
+  // overridden by whileInView (which conflicts with animate={controls})
+  useEffect(() => {
+    controls.start({ scale: 1, opacity: 1, transition: { duration: 0.2 } })
+  }, [controls])
 
   const handleDragEnd = async (_: unknown, info: { offset: { x: number } }) => {
     if (info.offset.x > 100) {
@@ -59,8 +66,6 @@ function DraggableCard({
       dragElastic={0.7}
       onDragEnd={handleDragEnd}
       initial={{ scale: 0.95, opacity: 0 }}
-      whileInView={{ scale: 1, opacity: 1 }}
-      transition={{ duration: 0.2 }}
     >
       <RestaurantCard restaurant={restaurant} isTop />
 
