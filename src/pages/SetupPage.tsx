@@ -72,7 +72,7 @@ export default function SetupPage() {
   const [filters, setFilters] = useState<FilterState>({ ...DEFAULT_FILTERS })
   const [locationError, setLocationError] = useState(false)
 
-  const hasLocation = !!filters.location.trim() || (!!filters.lat && !!filters.lng)
+  const hasLocation = filters.lat !== undefined && filters.lng !== undefined
 
   const updateFilter = <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
     if (key === 'location' || key === 'lat' || key === 'lng') setLocationError(false)

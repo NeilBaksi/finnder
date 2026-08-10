@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Star } from 'lucide-react'
 import type { Restaurant } from '../../types/restaurant'
 import { formatPrice, formatRating, formatDistance } from '../../lib/utils'
@@ -9,7 +10,7 @@ interface RestaurantCardProps {
   isTop?: boolean
 }
 
-export default function RestaurantCard({ restaurant, isTop = false }: RestaurantCardProps) {
+function RestaurantCard({ restaurant, isTop = false }: RestaurantCardProps) {
   const {
     imageUrl,
     name,
@@ -35,6 +36,7 @@ export default function RestaurantCard({ restaurant, isTop = false }: Restaurant
           alt={name}
           className="rounded-t-chunky object-cover w-full h-full"
           draggable={false}
+          loading={isTop ? 'eager' : 'lazy'}
         />
         {/* Gradient overlay */}
         <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/50 to-transparent" />
@@ -98,3 +100,5 @@ export default function RestaurantCard({ restaurant, isTop = false }: Restaurant
     </div>
   )
 }
+
+export default memo(RestaurantCard)

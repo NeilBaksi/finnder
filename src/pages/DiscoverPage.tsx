@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Trophy } from 'lucide-react'
 import { useApp } from '../App'
 import { useRestaurantSearch } from '../hooks/useRestaurantSearch'
@@ -17,7 +17,7 @@ const LOADING_MESSAGES = [
 
 export default function DiscoverPage() {
   const { filters, goToSetup, goToWinner, setShowHistory, winners } = useApp()
-  const { restaurants, isLoading, error, search } = useRestaurantSearch()
+  const { restaurants, isLoading, error, exhausted, search, loadMore } = useRestaurantSearch()
 
   const {
     currentIndex,
@@ -36,6 +36,17 @@ export default function DiscoverPage() {
   useEffect(() => {
     search(filters)
   }, [search, filters])
+
+  // Load more once the user is halfway through the current batch, once per batch
+  const loadMoreTriggeredForRef = useRef(0)
+  useEffect(() => {
+    if (isLoading || totalCount === 0 || exhausted) return
+    if (loadMoreTriggeredForRef.current >= totalCount) return
+    if (currentIndex >= totalCount / 2) {
+      loadMoreTriggeredForRef.current = totalCount
+      loadMore(filters)
+    }
+  }, [currentIndex, totalCount, isLoading, exhausted, filters, loadMore])
 
   // Cycle loading messages
   useEffect(() => {
@@ -135,7 +146,9 @@ export default function DiscoverPage() {
           <div className="text-center max-w-sm">
             <p className="text-5xl mb-4">🍽️</p>
             <h2 className="text-3xl font-display text-text-main mb-2">That's all, folks!</h2>
-            <p className="font-body text-muted-foreground mb-8">No more spots nearby</p>
+            <p className="font-body text-muted-foreground mb-8">
+              {exhausted ? "You've seen every spot nearby" : 'No more spots nearby'}
+            </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button className="retro-btn bg-muted text-text-main" onClick={goToSetup}>
                 Adjust Filters

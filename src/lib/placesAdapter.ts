@@ -73,14 +73,21 @@ function photoUrl(photoName: string): string {
   return `https://places.googleapis.com/v1/${photoName}/media?maxHeightPx=800&maxWidthPx=600&key=${API_KEY}`
 }
 
+const geocodeCache = new Map<string, { lat: number; lng: number } | null>()
+
 export async function geocode(address: string): Promise<{ lat: number; lng: number } | null> {
+  const key = address.trim().toLowerCase()
+  if (geocodeCache.has(key)) return geocodeCache.get(key)!
+
   const url = `${GEOCODE_URL}?address=${encodeURIComponent(address)}&key=${API_KEY}`
   const res = await fetch(url)
   if (!res.ok) return null
   const data = await res.json()
   if (data.status !== 'OK' || !data.results[0]) return null
   const loc = data.results[0].geometry.location
-  return { lat: loc.lat, lng: loc.lng }
+  const coords = { lat: loc.lat, lng: loc.lng }
+  geocodeCache.set(key, coords)
+  return coords
 }
 
 // Build search types based on filters
@@ -199,7 +206,11 @@ export interface AutocompleteSuggestion {
   secondaryText: string
 }
 
+const autocompleteCache = new Map<string, AutocompleteSuggestion[]>()
+
 export async function getAutocompleteSuggestions(input: string): Promise<AutocompleteSuggestion[]> {
+  const key = input.trim().toLowerCase()
+  if (autocompleteCache.has(key)) return autocompleteCache.get(key)!
   try {
     const res = await fetch(AUTOCOMPLETE_URL, {
       method: 'POST',
@@ -226,29 +237,42 @@ export async function getAutocompleteSuggestions(input: string): Promise<Autocom
         secondaryText: p.structuredFormat?.secondaryText?.text ?? '',
       })
     }
+    autocompleteCache.set(key, suggestions)
     return suggestions
   } catch {
     return []
   }
 }
 
-export async function searchRestaurants(filters: FilterState): Promise<Restaurant[]> {
+function shuffle<T>(arr: T[]): T[] {
+  const result = [...arr]
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[result[i], result[j]] = [result[j], result[i]]
+  }
+  return result
+}
+
+export async function searchRestaurants(
+  filters: FilterState,
+  options?: { signal?: AbortSignal; radiusMultiplier?: number }
+): Promise<Restaurant[]> {
   let lat: number | undefined = filters.lat
   let lng: number | undefined = filters.lng
 
   // Geocode text location if no coords
-  if ((!lat || !lng) && filters.location.trim()) {
+  if ((lat === undefined || lng === undefined) && filters.location.trim()) {
     const coords = await geocode(filters.location.trim())
     if (!coords) throw new Error('Could not find that location. Try a different address or use GPS.')
     lat = coords.lat
     lng = coords.lng
   }
 
-  if (!lat || !lng) {
+  if (lat === undefined || lng === undefined) {
     throw new Error('Please enter a location or use "Detect my location" to get started.')
   }
 
-  const radiusMeters = Math.round(filters.radiusMiles * 1609.34)
+  const radiusMeters = Math.round(filters.radiusMiles * 1609.34 * (options?.radiusMultiplier ?? 1))
   const includedTypes = buildIncludedTypes(filters)
 
   const body = {
@@ -270,6 +294,7 @@ export async function searchRestaurants(filters: FilterState): Promise<Restauran
       'X-Goog-FieldMask': FIELD_MASK,
     },
     body: JSON.stringify(body),
+    signal: options?.signal,
   })
 
   if (!res.ok) {
@@ -308,7 +333,5 @@ export async function searchRestaurants(filters: FilterState): Promise<Restauran
   }
 
   // Shuffle for variety
-  results.sort(() => Math.random() - 0.5)
-
-  return results
+  return shuffle(results)
 }
