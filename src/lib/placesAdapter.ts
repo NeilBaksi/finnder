@@ -74,6 +74,12 @@ function photoUrl(photoName: string): string {
 }
 
 const geocodeCache = new Map<string, { lat: number; lng: number } | null>()
+const autocompleteCache = new Map<string, AutocompleteSuggestion[]>()
+
+export function clearPlacesCaches(): void {
+  geocodeCache.clear()
+  autocompleteCache.clear()
+}
 
 export async function geocode(address: string): Promise<{ lat: number; lng: number } | null> {
   const key = address.trim().toLowerCase()
@@ -205,8 +211,6 @@ export interface AutocompleteSuggestion {
   mainText: string
   secondaryText: string
 }
-
-const autocompleteCache = new Map<string, AutocompleteSuggestion[]>()
 
 export async function getAutocompleteSuggestions(input: string): Promise<AutocompleteSuggestion[]> {
   const key = input.trim().toLowerCase()

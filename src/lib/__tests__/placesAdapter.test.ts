@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { searchRestaurants, getAutocompleteSuggestions } from '../placesAdapter'
+import { searchRestaurants, getAutocompleteSuggestions, clearPlacesCaches } from '../placesAdapter'
 import type { FilterState } from '../../types/filters'
 
 const BASE_FILTERS: FilterState = {
@@ -64,6 +64,7 @@ const mockGeocodeResponse = () =>
 
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn())
+  clearPlacesCaches()
 })
 
 afterEach(() => {
